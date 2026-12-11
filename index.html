@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Storm Drain Trash Trap Monitoring — CASCADE Program</title>
+  <meta name="description" content="What storm drain trash traps in the CASCADE Program have caught: debris mass, item types and materials by trap site and month.">
+  <link rel="preload" href="fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <img src="Icon_White.png" alt="" width="44" height="44">
+        <div>
+          <h1>Storm Drain Trash Trap Monitoring</h1>
+          <p class="brand-sub">Debris collection data — CASCADE Program</p>
+        </div>
+      </div>
+      <div class="headline">
+        <p id="headline-text" class="headline-text" aria-live="polite">Loading collection data…</p>
+        <div class="unit-switch" role="group" aria-label="Mass units">
+          <button type="button" data-unit="lbs" aria-pressed="true">lbs</button>
+          <button type="button" data-unit="kg" aria-pressed="false">kg</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="filters" aria-label="Filters">
+      <div class="field">
+        <label for="site">Trap site</label>
+        <select id="site"></select>
+      </div>
+      <div class="field">
+        <label for="from">From</label>
+        <select id="from"></select>
+      </div>
+      <div class="field">
+        <label for="to">To</label>
+        <select id="to"></select>
+      </div>
+      <div class="field quick">
+        <span class="label" id="quick-label">Quick range</span>
+        <div class="button-row" role="group" aria-labelledby="quick-label">
+          <button type="button" class="chip" data-range="ytd">Year to date</button>
+          <button type="button" class="chip" data-range="last3">Last 3 months</button>
+          <button type="button" class="chip" data-range="all">All time</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel totals" aria-labelledby="totals-title">
+      <div class="panel-head">
+        <h2 id="totals-title">Selected period</h2>
+        <p id="selection-summary" class="panel-note" aria-live="polite"></p>
+      </div>
+      <dl class="stat-strip">
+        <div class="stat">
+          <dt>Wet mass</dt>
+          <dd class="stat-value" id="stat-wet">—</dd>
+          <dd class="stat-note" id="note-wet"></dd>
+        </div>
+        <div class="stat">
+          <dt>Dry organic mass</dt>
+          <dd class="stat-value" id="stat-organic">—</dd>
+          <dd class="stat-note" id="note-organic"></dd>
+        </div>
+        <div class="stat">
+          <dt>Human-made debris <span class="dt-sub">(dry)</span></dt>
+          <dd class="stat-value" id="stat-anthro">—</dd>
+          <dd class="stat-note" id="note-anthro"></dd>
+        </div>
+        <div class="stat">
+          <dt>Plastic debris <span class="dt-sub">(dry)</span></dt>
+          <dd class="stat-value" id="stat-plastic">—</dd>
+          <dd class="stat-note" id="note-plastic"></dd>
+        </div>
+      </dl>
+    </section>
+
+    <div class="pair">
+      <section class="panel map-panel" aria-labelledby="map-title">
+        <div class="panel-head">
+          <h2 id="map-title">Trap sites</h2>
+          <p class="panel-note">Select a marker to show that site.</p>
+        </div>
+        <div id="map" class="map" role="region" aria-label="Map of trap sites"></div>
+        <div class="map-foot">
+          <div class="button-row" role="group" aria-label="Jump to city">
+            <span class="label">Jump to</span>
+            <button type="button" class="chip" data-city="rochester">Rochester</button>
+            <button type="button" class="chip" data-city="buffalo">Buffalo</button>
+            <button type="button" class="chip" data-city="syracuse">Syracuse</button>
+          </div>
+          <ul class="legend" aria-label="Marker colors">
+            <li><span class="dot dot-data"></span>Data in period</li>
+            <li><span class="dot dot-none"></span>No data in period</li>
+            <li><span class="dot dot-sel"></span>Selected</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="panel items-panel" aria-labelledby="items-title">
+        <div class="panel-head">
+          <h2 id="items-title">Items found — All sites</h2>
+          <div class="segmented" role="group" aria-label="Group items by">
+            <button type="button" data-chart="cat" aria-pressed="true">Categories</button>
+            <button type="button" data-chart="mat" aria-pressed="false">Materials</button>
+          </div>
+        </div>
+        <div id="items-chart" class="chart chart-items"></div>
+        <p id="items-empty" class="empty" hidden>No items were counted for this site and period. Try a longer range or all sites.</p>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="time-title">
+      <div class="panel-head">
+        <h2 id="time-title">Mass collected per month</h2>
+        <div class="segmented" role="group" aria-label="Mass shown">
+          <button type="button" data-mass="wet" aria-pressed="true">Wet mass</button>
+          <button type="button" data-mass="anthro" aria-pressed="false">Human-made (dry)</button>
+        </div>
+      </div>
+      <div id="time-chart" class="chart chart-time"></div>
+      <p id="time-empty" class="empty" hidden>No collections in this period. Try a longer range or all sites.</p>
+    </section>
+
+    <p id="load-error" class="load-error" role="alert" hidden>The collection data could not be loaded. Please refresh the page; if it keeps happening, the data file may be updating, so try again in a few minutes.</p>
+  </main>
+
+  <footer class="foot">
+    <p id="foot-text">Figures are totals per trap site and month. Data is updated weekly.</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://cdn.plot.ly/plotly-basic-2.35.2.min.js" charset="utf-8"></script>
+  <script src="app.js"></script>
+</body>
+</html>
