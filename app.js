@@ -6,6 +6,7 @@
   "use strict";
 
   const LBS_PER_KG = 2.20462;
+  const MAP_IDLE_MS = 60 * 1000;   // map returns to its starting view after this long idle
   const CITIES = {
     rochester: { center: [43.1711, -77.60917], zoom: 11 },
     buffalo:   { center: [42.931598, -78.842035], zoom: 11 },
@@ -114,6 +115,43 @@
 
   /* ---------- Map ---------- */
 
+  /* After a period with no map activity, return to the starting view
+     (Rochester), close any open popup and switch scroll-zoom back off.
+     The site and date filters are left as they are. */
+  function initSnapBack() {
+    const home = CITIES.rochester;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let timer = null;
+    let snapping = false;
+
+    const atHome = () =>
+      map.getZoom() === home.zoom &&
+      map.getCenter().distanceTo(L.latLng(home.center)) < 50;   // metres
+
+    function snapBack() {
+      map.closePopup();
+      map.scrollWheelZoom.disable();
+      if (atHome()) return;
+      snapping = true;
+      if (reduceMotion) map.setView(home.center, home.zoom);
+      else map.flyTo(home.center, home.zoom, { duration: 1.2 });
+      map.once("moveend", () => { snapping = false; });
+    }
+
+    function restart() {
+      if (snapping) return;
+      clearTimeout(timer);
+      timer = setTimeout(snapBack, MAP_IDLE_MS);
+    }
+
+    // Any interaction with the map, or anything that moves it, restarts the clock.
+    map.on("movestart zoomstart popupopen", restart);
+    const el = map.getContainer();
+    for (const ev of ["pointerdown", "pointermove", "wheel", "keydown", "focusin"])
+      el.addEventListener(ev, restart, { passive: true });
+    restart();
+  }
+
   function initMap() {
     map = L.map("map", { scrollWheelZoom: false, zoomControl: true })
       .setView(CITIES.rochester.center, CITIES.rochester.zoom);
@@ -122,6 +160,7 @@
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
     map.on("click", () => map.scrollWheelZoom.enable());
+    initSnapBack();
     markerLayer = L.layerGroup().addTo(map);
     // "Show all sites" button inside the open popup (its content is replaced on every render)
     $("map").addEventListener("click", (e) => {
