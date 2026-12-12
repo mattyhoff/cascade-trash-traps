@@ -17,7 +17,7 @@
     teal: "#00CEB8", grid: "#E0EFF8", zero: "#C5E0F5",
     selected: "#F76902", noData: "#8A99A6"
   };
-  const PLOT_FONT = { family: "Montserrat, system-ui, sans-serif", color: COLORS.ink, size: 12 };
+  const PLOT_FONT = { family: "'Atkinson Hyperlegible Next', system-ui, sans-serif", color: COLORS.ink, size: 12 };
   const PLOT_CONFIG = { displayModeBar: false, responsive: true };
 
   const state = {
@@ -78,16 +78,62 @@
     return t;
   }
 
-  /* ---------- Headline (all time) ---------- */
+  /* ---------- Plain-language names ----------
+     Names and examples come from the "Dropdown Info" sheet of the sorting
+     datasheet, which lists the items sorted into each category. */
 
-  function renderHeadline() {
+  const CATEGORY_INFO = {
+    "Infrastructure":       ["Road & building debris", "gravel, asphalt, brick, concrete, bits of vehicles and construction material"],
+    "Plastic misc":         ["Plastic bits", "broken pieces of plastic film, foam and hard plastic"],
+    "Tobacco":              ["Cigarette butts & tobacco", "cigarette and cigar butts, plastic tips, wrappers, packs, matches, lighters, e-cigarettes"],
+    "Paper":                ["Paper", "napkins, receipts, flyers, lottery tickets, scraps of paper and cardboard"],
+    "Snack":                ["Snack & candy wrappers", "candy, gum and snack packaging, foil scraps"],
+    "Beverage":             ["Drink containers", "cans, bottles, caps, straws, juice boxes, six-pack rings, broken glass"],
+    "Processed inorganics": ["Glass, foil & metal bits", "bits of glass, foil and metal, and other man-made material"],
+    "Other packaging":      ["Boxes & packaging", "cardboard, packing foam, clamshells, strapping bands"],
+    "Residential":          ["Household items", "toys, household articles, electronic waste"],
+    "Processed organics":   ["Food scraps, gum & wood chips", "food waste, popsicle sticks, chewing gum, mulch"],
+    "Take out":             ["Takeout items", "condiment packets, plastic utensils, plates, napkins"],
+    "Bags":                 ["Bags", "shopping bags, pet waste bags, sandwich bags"],
+    "Cups":                 ["Cups & lids", "plastic, paper and foam cups, lids"],
+    "Drug paraphernalia":   ["Needles & drug items", "syringes, needles, small vials and bags, cannabis packaging"],
+    "PPE/Hygiene":          ["Masks, gloves & hygiene", "masks, gloves, razors, cotton swabs, diapers, hygiene products"],
+    "Food wrappers":        ["Food wrappers", "food wrappers of all kinds"],
+    "Other containers":     ["Cans & jars", "food cans, jars, lids, aerosol cans"],
+    "Trays":                ["Food trays", "foam, paper and plastic trays"],
+    "Fishing":              ["Fishing gear", "fishing line, nets, lures"],
+    "Fabric":               ["Clothing & fabric", "clothing, cloth shoes, other cloth"],
+    "Rubber Items":         ["Rubber", "tire and rubber pieces, rubber shoes, balloons"]
+  };
+  const MATERIAL_INFO = {
+    "Plastic":             ["Plastic", "plastic only"],
+    "Plastic/Fiber":       ["Plastic + paper", "plastic joined with paper or wood fiber, like coated wrappers"],
+    "Plastic/Metal":       ["Plastic + metal", "plastic joined with metal, like foil-lined packets"],
+    "Plastic/Fiber/Metal": ["Plastic + paper + metal", "plastic, paper and metal combined"],
+    "Metal":               ["Metal", "metal only"],
+    "Metal/Fiber":         ["Metal + paper", "metal joined with paper or wood fiber"],
+    "Metal/Fiber/Glass":   ["Metal + paper + glass", "metal, paper and glass combined"],
+    "Glass":               ["Glass", "glass only"],
+    "Organic":             ["Natural material", "natural material such as food or wood"],
+    "Cloth":               ["Cloth", "fabric"],
+    "Rubber":              ["Rubber", "rubber only"]
+  };
+  const friendly = (info, name) => (info[name] ? info[name][0] : name);
+  const examples = (info, name) => (info[name] ? info[name][1] : "");
+
+  /* ---------- Opening (all-time totals) ---------- */
+
+  function renderSplash() {
     const rows = data.rows;
-    const sitesWithData = new Set(rows.map((r) => r.site)).size;
+    const traps = new Set(rows.map((r) => r.site)).size;
     const first = monthName.format(new Date(data.firstDate + "T00:00:00Z"));
-    $("headline-text").innerHTML =
-      "Since " + first + ", trash traps at " + sitesWithData + " storm drains have caught " +
-      "<strong>" + escapeHTML(massText(sumBy(rows, "wet"))) + "</strong> of wet debris, and " +
-      "<strong>" + fmt0.format(sumBy(rows, "items")) + "</strong> items have been sorted and counted.";
+    const pieces = sumBy(rows, "items");
+    $("splash-proof").innerHTML =
+      "Since " + first + ", " + traps + " traps have caught <strong>" +
+      escapeHTML(massText(sumBy(rows, "wet"))) + "</strong> of trash, leaves and grit (weighed wet), and <strong>" +
+      fmt0.format(pieces) + "</strong> pieces of trash have been sorted and counted.";
+    $("drain-tag").textContent = fmt0.format(pieces) + " pieces";
+    $("drain-tag-sub").textContent = "caught so far";
   }
 
   /* ---------- Totals for the selection ---------- */
@@ -95,10 +141,13 @@
   function renderTotals() {
     const rows = selectedRows();
     const events = sumBy(rows, "events");
-    const measured = (k) => fmt0.format(sumBy(rows, k)) + " of " + plural(events, "event") + " measured";
+    const measured = (k) => {
+      const n = sumBy(rows, k);
+      return n === events ? "Weighed in every collection" : "Weighed in " + fmt0.format(n) + " of " + plural(events, "collection");
+    };
 
     $("stat-wet").innerHTML = massHTML(sumBy(rows, "wet"));
-    $("note-wet").textContent = plural(events, "collection event");
+    $("note-wet").textContent = "From " + plural(events, "collection");
     $("stat-organic").innerHTML = massHTML(sumBy(rows, "organic"));
     $("note-organic").textContent = measured("organicN");
     $("stat-anthro").innerHTML = massHTML(sumBy(rows, "anthro"));
@@ -109,7 +158,7 @@
     const range = state.from === state.to
       ? monthLabel(state.from)
       : monthLabel(state.from) + " – " + monthLabel(state.to);
-    const site = state.site === "ALL" ? "All sites" : siteLabel(siteByName(state.site) || { id: state.site });
+    const site = state.site === "ALL" ? "All traps" : siteLabel(siteByName(state.site) || { id: state.site });
     $("selection-summary").textContent = range + " · " + site;
   }
 
@@ -203,11 +252,11 @@
       const label = escapeHTML(siteLabel(site));
       const detail = t.events === 0
         ? "No collections in this period"
-        : plural(t.events, "collection") + " · " + escapeHTML(massText(t.wet)) + " wet mass";
+        : escapeHTML(massText(t.wet)) + " caught in " + plural(t.events, "collection");
       marker.setTooltipContent(label + " · " + detail);
       marker.setPopupContent(
         '<div class="trap-pop"><strong>' + label + "</strong><p>" + detail + "</p>" +
-        (isSel ? '<button type="button" data-clear>Show all sites</button>' : "") + "</div>"
+        (isSel ? '<button type="button" data-clear>Show all traps</button>' : "") + "</div>"
       );
     }
   }
@@ -231,8 +280,12 @@
       .filter((p) => p.v > 0)
       .sort((a, b) => a.v - b.v);
 
-    const where = state.site === "ALL" ? "All sites" : siteLabel(siteByName(state.site) || { id: state.site });
-    $("items-title").textContent = (isMat ? "Materials found — " : "Items found — ") + where;
+    const info = isMat ? MATERIAL_INFO : CATEGORY_INFO;
+    const where = state.site === "ALL" ? "" : " at " + siteLabel(siteByName(state.site) || { id: state.site });
+    $("items-title").textContent = (isMat ? "What the trash is made of" : "What the traps caught") + where;
+    $("items-note").textContent = isMat
+      ? "Pieces of trash counted, by material. Point at a bar for details."
+      : "Pieces of trash counted, by type. Point at a bar to see examples.";
 
     const el = $("items-chart");
     const empty = pairs.length === 0;
@@ -241,23 +294,26 @@
     if (empty) { Plotly.purge(el); return; }
 
     const n = pairs.length;
+    const narrow = el.clientWidth < 520;
     Plotly.react(el, [{
       type: "bar",
       orientation: "h",
       x: pairs.map((p) => p.v),
-      y: pairs.map((p) => p.n),
+      y: pairs.map((p) => friendly(info, p.n)),
+      customdata: pairs.map((p) => examples(info, p.n)),
       marker: {
         color: pairs.map((_, i) => lerpColor(COLORS.teal, COLORS.blue, n === 1 ? 1 : i / (n - 1))),
         line: { color: "#FFFFFF", width: 0.8 }
       },
-      hovertemplate: "<b>%{y}</b><br>%{x:,} items<extra></extra>"
+      hovertemplate: "<b>%{y}</b>: %{x:,} pieces<br>%{customdata}<extra></extra>"
     }], {
       paper_bgcolor: "#FFFFFF", plot_bgcolor: "#FFFFFF",
-      font: { ...PLOT_FONT, size: 11 },
-      xaxis: { title: { text: "Items counted", font: { size: 11, color: COLORS.soft } },
-               gridcolor: COLORS.grid, zerolinecolor: COLORS.zero, tickformat: ",d", fixedrange: true },
+      font: { ...PLOT_FONT, size: 12 },
+      xaxis: { title: { text: "Pieces counted", font: { size: 12, color: COLORS.soft } },
+               gridcolor: COLORS.grid, zerolinecolor: COLORS.zero, fixedrange: true,
+               tickformat: narrow ? "~s" : ",d", nticks: narrow ? 4 : 6, tickangle: 0 },
       yaxis: { automargin: true, ticksuffix: "  ", fixedrange: true },
-      margin: { l: 10, r: 15, t: 6, b: 44 },
+      margin: { l: 10, r: 15, t: 6, b: narrow ? 52 : 44 },
       bargap: 0.25,
       hoverlabel: { bgcolor: COLORS.deep, bordercolor: COLORS.deep, font: { color: "#FFFFFF", family: PLOT_FONT.family } }
     }, PLOT_CONFIG);
@@ -277,7 +333,7 @@
     el.hidden = empty;
     if (empty) { Plotly.purge(el); return; }
 
-    const yLabel = (state.mass === "wet" ? "Wet mass" : "Human-made dry mass") + " (" + state.unit + ")";
+    const yLabel = (state.mass === "wet" ? "Everything caught" : "Trash only") + " (" + (state.unit === "lbs" ? "pounds" : "kg") + ")";
     Plotly.react(el, [{
       type: "scatter",
       mode: "lines+markers",
@@ -292,7 +348,7 @@
       paper_bgcolor: "#FFFFFF", plot_bgcolor: "#FFFFFF",
       font: PLOT_FONT,
       xaxis: { gridcolor: COLORS.grid, zerolinecolor: COLORS.zero, fixedrange: true },
-      yaxis: { title: { text: yLabel, font: { size: 11, color: COLORS.soft } },
+      yaxis: { title: { text: yLabel, font: { size: 12, color: COLORS.soft } },
                gridcolor: COLORS.grid, zerolinecolor: COLORS.zero, rangemode: "tozero",
                tickformat: ",", fixedrange: true, automargin: true, ticksuffix: " " },
       margin: { l: 10, r: 10, t: 10, b: 36 },
@@ -304,7 +360,7 @@
 
   function fillSelects() {
     const site = $("site");
-    site.innerHTML = '<option value="ALL">All sites</option>' +
+    site.innerHTML = '<option value="ALL">All traps</option>' +
       [...data.sites].sort((a, b) => a.id.localeCompare(b.id))
         .map((s) => '<option value="' + escapeHTML(s.name) + '">' + escapeHTML(siteLabel(s)) + "</option>")
         .join("");
@@ -376,7 +432,7 @@
     }));
     document.querySelectorAll("[data-unit]").forEach((b) => b.addEventListener("click", () => {
       state.unit = b.dataset.unit;
-      renderHeadline();
+      renderSplash();
       render();
     }));
     document.querySelectorAll("[data-chart]").forEach((b) => b.addEventListener("click", () => {
@@ -406,7 +462,7 @@
     } catch (err) {
       console.error("Could not load data.json", err);
       document.body.classList.remove("loading");
-      $("headline-text").textContent = "Collection data is unavailable right now.";
+      $("splash-proof").textContent = "The latest totals could not be loaded right now.";
       $("load-error").hidden = false;
       return;
     }
@@ -418,16 +474,30 @@
     state.to = lastMonth;
 
     $("foot-text").textContent =
-      "Figures are totals per trap site and month. Data is updated weekly; the latest collection included is from " +
+      "Figures come from the CASCADE Program’s trash trap sorting records, added up for each trap and month. " +
+      "The page updates weekly; the most recent collection included is from " +
       longDate.format(new Date(data.lastDate + "T00:00:00Z")) + ".";
 
     fillSelects();
     initMap();
     bindControls();
-    renderHeadline();
+    renderSplash();
     render();
     document.body.classList.remove("loading");
   }
 
+  /* Photo slots: show the photo once its file exists, otherwise keep the marked placeholder. */
+  function loadPhotos() {
+    document.querySelectorAll("figure.photo[data-photo]").forEach((fig) => {
+      const img = new Image();
+      img.alt = fig.querySelector("figcaption").textContent;
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.onload = () => { fig.prepend(img); fig.classList.add("has-photo"); };
+      img.src = fig.dataset.photo;
+    });
+  }
+
+  loadPhotos();
   start();
 })();

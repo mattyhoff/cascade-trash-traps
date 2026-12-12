@@ -4,36 +4,224 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Storm Drain Trash Trap Monitoring — CASCADE Program</title>
-  <meta name="description" content="What storm drain trash traps in the CASCADE Program have caught: debris mass, item types and materials by trap site and month.">
-  <link rel="preload" href="fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="description" content="Litter on our streets washes into storm drains. See how much the CASCADE Program's storm drain trash traps have caught, and what it is.">
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="masthead">
-    <div class="masthead-inner">
+  <a class="skip" href="#data">Skip to the data</a>
+
+  <!-- ===================== Opening ===================== -->
+  <header class="splash" id="top">
+    <div class="splash-bar">
       <div class="brand">
-        <img src="Icon_White.png" alt="" width="44" height="44">
+        <img src="Icon_White.png" alt="" width="36" height="36">
         <div>
-          <h1>Storm Drain Trash Trap Monitoring</h1>
-          <p class="brand-sub">Debris collection data — CASCADE Program</p>
+          <span class="brand-name">CASCADE Program</span>
+          <span class="brand-sub">Storm Drain Trash Trap Monitoring</span>
         </div>
       </div>
-      <div class="headline">
-        <p id="headline-text" class="headline-text" aria-live="polite">Loading collection data…</p>
-        <div class="unit-switch" role="group" aria-label="Mass units">
-          <button type="button" data-unit="lbs" aria-pressed="true">lbs</button>
-          <button type="button" data-unit="kg" aria-pressed="false">kg</button>
-        </div>
-      </div>
+      <nav class="splash-nav" aria-label="Page sections">
+        <a href="#how">How it works</a>
+        <a href="#data">Explore the data</a>
+      </nav>
     </div>
+
+    <div class="splash-body">
+      <div class="splash-copy">
+        <h1>Trash on our streets doesn’t stay there.</h1>
+        <p class="splash-lead">When it rains, litter washes into storm drains. Many storm drains carry that water toward local rivers, creeks and Lake Ontario.</p>
+        <p class="splash-lead">The CASCADE Program puts trash traps inside storm drains to catch litter on the way, then weighs, sorts and counts everything they catch.</p>
+        <p class="splash-proof" id="splash-proof" aria-live="polite">Loading what the traps have caught…</p>
+        <div class="splash-actions">
+          <a class="btn-primary" href="#data">
+            See what the traps caught
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m0 0l-6-6m6 6l6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn-quiet" href="#how">How the traps work</a>
+        </div>
+      </div>
+
+      <figure class="drain-figure">
+        <svg class="drain" viewBox="-20 0 600 600" role="img" aria-labelledby="drain-title drain-desc">
+          <title id="drain-title">How a storm drain trash trap works</title>
+          <desc id="drain-desc">Cut-away drawing of a street and the storm drain under it. Rain washes litter through the drain grate into a basket hung inside the drain. The basket holds the trash while water flows on through a pipe toward rivers and the lake.</desc>
+          <defs>
+            <pattern id="mesh" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <path d="M0 0v10M0 0h10" stroke="#7FE7DA" stroke-width="1.2" opacity="0.55"/>
+            </pattern>
+            <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#052848" stop-opacity="0.7"/>
+              <stop offset="1" stop-color="#052848" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+              <stop offset="0.12" stop-color="#fff"/>
+              <stop offset="0.9" stop-color="#fff"/>
+              <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <mask id="edge-fade"><rect x="-20" y="0" width="600" height="600" fill="url(#edge)"/></mask>
+            <clipPath id="chamber-clip"><rect x="222" y="172" width="96" height="266"/></clipPath>
+          </defs>
+
+          <!-- rain -->
+          <g class="rain" stroke="#BFE9FF" stroke-width="2" stroke-linecap="round" opacity="0.7">
+            <path d="M70 10l-8 22"/><path d="M150 40l-8 22"/><path d="M235 4l-8 22"/>
+            <path d="M320 34l-8 22"/><path d="M405 8l-8 22"/><path d="M490 44l-8 22"/>
+            <path d="M110 80l-8 22"/><path d="M285 76l-8 22"/><path d="M460 92l-8 22"/>
+          </g>
+
+          <!-- ground under the street -->
+          <rect x="-20" y="170" width="600" height="430" fill="url(#soil)" mask="url(#edge-fade)"/>
+          <!-- street and curb -->
+          <rect x="0" y="148" width="220" height="22" fill="#2A5C8A"/>
+          <rect x="320" y="148" width="110" height="22" fill="#2A5C8A"/>
+          <path d="M430 170V112h130" fill="none" stroke="#E8F6FF" stroke-width="2.5"/>
+          <rect x="430" y="112" width="130" height="58" fill="#24527E"/>
+          <path d="M0 148h220M320 148h110" stroke="#E8F6FF" stroke-width="2.5"/>
+          <text x="18" y="136" class="drain-label">Street</text>
+          <text x="440" y="100" class="drain-label">Sidewalk</text>
+
+          <!-- litter lying on the street -->
+          <g class="street-litter">
+            <rect x="60" y="138" width="30" height="10" rx="3" fill="#F7B267"/>
+            <rect x="140" y="134" width="12" height="14" rx="2" fill="#E8F6FF"/>
+            <path d="M360 147l8-9 8 7 8-8 6 10z" fill="#FF8C61"/>
+          </g>
+
+          <!-- drain chamber -->
+          <rect x="222" y="170" width="96" height="270" fill="#031C36"/>
+          <g clip-path="url(#chamber-clip)">
+            <rect class="water-pool" x="222" y="388" width="96" height="52" fill="#0E7FB0" opacity="0.55"/>
+          </g>
+          <path d="M220 170v272h100v-50M320 348v-178" fill="none" stroke="#E8F6FF" stroke-width="2.5"/>
+
+          <!-- grate -->
+          <g stroke="#E8F6FF" stroke-width="3" stroke-linecap="round">
+            <path d="M222 150h96"/>
+            <path d="M234 150v20M250 150v20M266 150v20M282 150v20M298 150v20M312 150v20"/>
+          </g>
+
+          <!-- falling litter -->
+          <g class="falling">
+            <g class="piece p1"><rect x="236" y="120" width="22" height="9" rx="2.5" fill="#F7B267"/><rect x="236" y="120" width="5" height="9" fill="#FFF1D6"/></g>
+            <g class="piece p2"><rect x="280" y="114" width="12" height="16" rx="2" fill="#E8F6FF"/><path d="M280 118h12" stroke="#7FE7DA" stroke-width="2"/></g>
+            <g class="piece p3"><path d="M258 126l7-8 7 6 7-7 5 9z" fill="#FF8C61"/></g>
+            <g class="piece p4"><circle cx="300" cy="122" r="6" fill="#7FE7DA"/></g>
+          </g>
+
+          <!-- trap basket -->
+          <path class="basket" d="M228 176h84l-12 128q-30 18-60 0z" fill="url(#mesh)" stroke="#7FE7DA" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M224 176h92" stroke="#7FE7DA" stroke-width="5" stroke-linecap="round"/>
+          <!-- trash already caught -->
+          <g class="caught">
+            <rect x="246" y="284" width="22" height="9" rx="2.5" fill="#F7B267"/>
+            <rect x="272" y="278" width="12" height="16" rx="2" fill="#E8F6FF"/>
+            <path d="M252 300l7-8 7 6 7-7 5 9z" fill="#FF8C61"/>
+            <circle cx="288" cy="298" r="5" fill="#7FE7DA"/>
+            <path d="M262 272c6-6 14-6 18 0" fill="none" stroke="#9BD67A" stroke-width="4" stroke-linecap="round"/>
+          </g>
+
+          <!-- outflow pipe -->
+          <path d="M320 348h150M320 392h150" stroke="#E8F6FF" stroke-width="2.5"/>
+          <rect x="320" y="349" width="150" height="42" fill="#031C36"/>
+          <path d="M470 344v52" stroke="#E8F6FF" stroke-width="2.5"/>
+          <path class="flow" d="M250 412c20 0 40-42 70-42h140c24 0 38 34 42 106" fill="none" stroke="#5CC8F0" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 12"/>
+
+          <!-- water body -->
+          <g class="waves" fill="none" stroke="#5CC8F0" stroke-width="3" stroke-linecap="round" transform="translate(0 22)">
+            <path d="M360 462q15-10 30 0t30 0 30 0 30 0 30 0 30 0"/>
+            <path d="M330 490q15-10 30 0t30 0 30 0 30 0 30 0 30 0 30 0"/>
+            <path d="M380 518q15-10 30 0t30 0 30 0 30 0 30 0"/>
+          </g>
+
+          <!-- labels -->
+          <g class="leaders" stroke="#BFE9FF" stroke-width="1.5" fill="none" opacity="0.8">
+            <path d="M150 236h76"/>
+            <path d="M102 168L224 160"/>
+          </g>
+          <text x="96" y="174" class="drain-label" text-anchor="end">Drain grate</text>
+          <text x="144" y="232" class="drain-label" text-anchor="end">Trap basket</text>
+          <text x="144" y="254" class="drain-note" text-anchor="end">holds the trash</text>
+          <text x="144" y="290" class="drain-tag" id="drain-tag" text-anchor="end"></text>
+          <text x="144" y="312" class="drain-note" id="drain-tag-sub" text-anchor="end"></text>
+          <text x="340" y="336" class="drain-note">water flows on</text>
+          <text x="560" y="568" class="drain-label" text-anchor="end">Rivers, creeks</text>
+          <text x="560" y="590" class="drain-label" text-anchor="end">&amp; Lake Ontario</text>
+        </svg>
+      </figure>
+    </div>
+
+    <a class="scroll-cue" href="#how" aria-label="Scroll to how it works">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
   </header>
 
-  <main class="page">
-    <section class="filters" aria-label="Filters">
+  <!-- ===================== How it works ===================== -->
+  <section class="how" id="how" aria-labelledby="how-title">
+    <div class="how-inner">
+      <h2 id="how-title">How a storm drain trash trap works</h2>
+      <ol class="steps">
+        <li>
+          <svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M14 20a10 10 0 0 1 19-4 7 7 0 1 1 1 14H15a6 6 0 0 1-1-10z" />
+            <path d="M17 36l-2 5M25 36l-2 5M33 36l-2 5" />
+          </svg>
+          <h3>Rain washes litter into the drain</h3>
+          <p>Wrappers, cigarette butts, bottle caps and other trash on streets and parking lots get carried along by rainwater into storm drains.</p>
+        </li>
+        <li>
+          <svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M8 10h32" />
+            <path d="M12 10l3 24q9 6 18 0l3-24" />
+            <path d="M16 18h16M17 26h14" />
+          </svg>
+          <h3>A trap basket catches it</h3>
+          <p>A basket fitted inside the drain lets water pass through but holds back trash, leaves and grit before they move on toward rivers, creeks and the lake.</p>
+        </li>
+        <li>
+          <svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 8v8M10 16h28" />
+            <path d="M10 16l-6 14h12zM38 16l-6 14h12z" />
+            <path d="M18 40h12M24 16v24" />
+          </svg>
+          <h3>The team weighs, sorts and counts it</h3>
+          <p>The CASCADE team empties each trap, weighs what it caught, dries it, then sorts every piece by what it is and what it’s made of. Those counts are the numbers on this page.</p>
+        </li>
+      </ol>
+
+      <div class="photos">
+        <figure class="photo" data-photo="photos/trap.jpg">
+          <div class="photo-slot">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="3"/><circle cx="24" cy="25" r="7"/><path d="M17 12l3-5h8l3 5"/></svg>
+            <span>Photo coming soon</span>
+          </div>
+          <figcaption>A trash trap fitted inside a storm drain.</figcaption>
+        </figure>
+        <figure class="photo" data-photo="photos/sorting.jpg">
+          <div class="photo-slot">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="3"/><circle cx="24" cy="25" r="7"/><path d="M17 12l3-5h8l3 5"/></svg>
+            <span>Photo coming soon</span>
+          </div>
+          <figcaption>Sorting and counting what one trap caught.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Dashboard ===================== -->
+  <main class="page" id="data">
+    <div class="data-intro">
+      <h2>Explore the data</h2>
+      <p>Choose a trap or a time period, and everything below updates to match.</p>
+    </div>
+
+    <section class="filters" aria-label="Choose what to show">
       <div class="field">
-        <label for="site">Trap site</label>
+        <label for="site">Trap</label>
         <select id="site"></select>
       </div>
       <div class="field">
@@ -45,39 +233,50 @@
         <select id="to"></select>
       </div>
       <div class="field quick">
-        <span class="label" id="quick-label">Quick range</span>
+        <span class="label" id="quick-label">Quick pick</span>
         <div class="button-row" role="group" aria-labelledby="quick-label">
-          <button type="button" class="chip" data-range="ytd">Year to date</button>
+          <button type="button" class="chip" data-range="ytd">This year</button>
           <button type="button" class="chip" data-range="last3">Last 3 months</button>
           <button type="button" class="chip" data-range="all">All time</button>
+        </div>
+      </div>
+      <div class="field units">
+        <span class="label" id="units-label">Weight in</span>
+        <div class="segmented" role="group" aria-labelledby="units-label">
+          <button type="button" data-unit="lbs" aria-pressed="true">pounds</button>
+          <button type="button" data-unit="kg" aria-pressed="false">kg</button>
         </div>
       </div>
     </section>
 
     <section class="panel totals" aria-labelledby="totals-title">
       <div class="panel-head">
-        <h2 id="totals-title">Selected period</h2>
+        <h2 id="totals-title">How much was caught</h2>
         <p id="selection-summary" class="panel-note" aria-live="polite"></p>
       </div>
       <dl class="stat-strip">
         <div class="stat">
-          <dt>Wet mass</dt>
+          <dt>Everything caught</dt>
           <dd class="stat-value" id="stat-wet">—</dd>
+          <dd class="stat-explain">Trash, leaves and grit together, weighed wet as it came out of the traps.</dd>
           <dd class="stat-note" id="note-wet"></dd>
         </div>
         <div class="stat">
-          <dt>Dry organic mass</dt>
+          <dt>Leaves &amp; natural debris</dt>
           <dd class="stat-value" id="stat-organic">—</dd>
+          <dd class="stat-explain">Leaves, twigs and other natural material, weighed after drying.</dd>
           <dd class="stat-note" id="note-organic"></dd>
         </div>
         <div class="stat">
-          <dt>Human-made debris <span class="dt-sub">(dry)</span></dt>
+          <dt>Trash</dt>
           <dd class="stat-value" id="stat-anthro">—</dd>
+          <dd class="stat-explain">Everything made by people, weighed after drying.</dd>
           <dd class="stat-note" id="note-anthro"></dd>
         </div>
         <div class="stat">
-          <dt>Plastic debris <span class="dt-sub">(dry)</span></dt>
+          <dt>Plastic</dt>
           <dd class="stat-value" id="stat-plastic">—</dd>
+          <dd class="stat-explain">The plastic part of the trash, cigarette butts included, weighed after drying.</dd>
           <dd class="stat-note" id="note-plastic"></dd>
         </div>
       </dl>
@@ -86,10 +285,10 @@
     <div class="pair">
       <section class="panel map-panel" aria-labelledby="map-title">
         <div class="panel-head">
-          <h2 id="map-title">Trap sites</h2>
-          <p class="panel-note">Select a marker to show that site.</p>
+          <h2 id="map-title">Where the traps are</h2>
+          <p class="panel-note">Each dot is a storm drain with a trap. Select one to see only that trap.</p>
         </div>
-        <div id="map" class="map" role="region" aria-label="Map of trap sites"></div>
+        <div id="map" class="map" role="region" aria-label="Map of trap locations"></div>
         <div class="map-foot">
           <div class="button-row" role="group" aria-label="Jump to city">
             <span class="label">Jump to</span>
@@ -97,9 +296,9 @@
             <button type="button" class="chip" data-city="buffalo">Buffalo</button>
             <button type="button" class="chip" data-city="syracuse">Syracuse</button>
           </div>
-          <ul class="legend" aria-label="Marker colors">
-            <li><span class="dot dot-data"></span>Data in period</li>
-            <li><span class="dot dot-none"></span>No data in period</li>
+          <ul class="legend" aria-label="Dot colors">
+            <li><span class="dot dot-data"></span>Caught trash in this period</li>
+            <li><span class="dot dot-none"></span>No collections in this period</li>
             <li><span class="dot dot-sel"></span>Selected</li>
           </ul>
         </div>
@@ -107,34 +306,36 @@
 
       <section class="panel items-panel" aria-labelledby="items-title">
         <div class="panel-head">
-          <h2 id="items-title">Items found — All sites</h2>
-          <div class="segmented" role="group" aria-label="Group items by">
-            <button type="button" data-chart="cat" aria-pressed="true">Categories</button>
-            <button type="button" data-chart="mat" aria-pressed="false">Materials</button>
+          <h2 id="items-title">What the traps caught</h2>
+          <div class="segmented" role="group" aria-label="Group pieces by">
+            <button type="button" data-chart="cat" aria-pressed="true">What it is</button>
+            <button type="button" data-chart="mat" aria-pressed="false">What it’s made of</button>
           </div>
         </div>
+        <p class="panel-note chart-note" id="items-note">Pieces of trash counted, by type. Point at a bar to see examples.</p>
         <div id="items-chart" class="chart chart-items"></div>
-        <p id="items-empty" class="empty" hidden>No items were counted for this site and period. Try a longer range or all sites.</p>
+        <p id="items-empty" class="empty" hidden>No pieces were counted for this trap in this period. Try a longer period or all traps.</p>
       </section>
     </div>
 
     <section class="panel" aria-labelledby="time-title">
       <div class="panel-head">
-        <h2 id="time-title">Mass collected per month</h2>
-        <div class="segmented" role="group" aria-label="Mass shown">
-          <button type="button" data-mass="wet" aria-pressed="true">Wet mass</button>
-          <button type="button" data-mass="anthro" aria-pressed="false">Human-made (dry)</button>
+        <h2 id="time-title">How much was caught each month</h2>
+        <div class="segmented" role="group" aria-label="Weight shown">
+          <button type="button" data-mass="wet" aria-pressed="true">Everything caught</button>
+          <button type="button" data-mass="anthro" aria-pressed="false">Trash only</button>
         </div>
       </div>
       <div id="time-chart" class="chart chart-time"></div>
-      <p id="time-empty" class="empty" hidden>No collections in this period. Try a longer range or all sites.</p>
+      <p id="time-empty" class="empty" hidden>No collections in this period. Try a longer period or all traps.</p>
     </section>
 
-    <p id="load-error" class="load-error" role="alert" hidden>The collection data could not be loaded. Please refresh the page; if it keeps happening, the data file may be updating, so try again in a few minutes.</p>
+    <p id="load-error" class="load-error" role="alert" hidden>The collection data could not be loaded. Please refresh the page; if it keeps happening, the data may be updating, so try again in a few minutes.</p>
   </main>
 
   <footer class="foot">
-    <p id="foot-text">Figures are totals per trap site and month. Data is updated weekly.</p>
+    <p><strong>About this data.</strong> <span id="foot-text">Figures come from the CASCADE Program’s trash trap sorting records, added up for each trap and month, and are updated weekly.</span></p>
+    <p><a href="#top">Back to top</a></p>
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
