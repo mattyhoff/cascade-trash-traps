@@ -2,7 +2,7 @@
 
 Public dashboard of debris caught by storm drain trash traps in the CASCADE Program.
 
-Live page: https://mattyhoff.github.io/cascade-trash-traps/
+Live page: https://www.matthewjhoffman.com/cascade-trash-traps/
 
 This repository is the published copy of a static site served by GitHub Pages; don't
 edit it here. The source is the Dashboard folder's `static/` directory, and
