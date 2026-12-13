@@ -9,7 +9,7 @@
   <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="styles.css?v=2026-12-11">
+  <link rel="stylesheet" href="styles.css?v=2026-12-13">
 </head>
 <body>
   <a class="skip" href="#data">Skip to the data</a>
@@ -193,22 +193,35 @@
         </li>
       </ol>
 
-      <div class="photos">
-        <figure class="photo" data-photo="photos/trap.jpg">
-          <div class="photo-slot">
-            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="3"/><circle cx="24" cy="25" r="7"/><path d="M17 12l3-5h8l3 5"/></svg>
-            <span>Photo coming soon</span>
+      <div class="media">
+        <div class="video-frame">
+          <video id="sample-video" controls preload="none" playsinline width="320" height="568"
+                 poster="media/how-we-sample-poster.jpg"
+                 aria-label="Video: how the CASCADE team empties a storm drain trash trap">
+            <source src="media/how-we-sample.mp4" type="video/mp4">
+            <a href="media/how-we-sample.mp4">Download the video (MP4)</a>
+          </video>
+        </div>
+        <div class="media-text">
+          <h3>Watch a trap being emptied</h3>
+          <p>A member of the CASCADE team shows how a trap is checked: lifting the storm drain grate, pulling out the trap basket, and emptying what it caught into a bin to be weighed and sorted.</p>
+          <div class="chapters" role="group" aria-label="Jump to a part of the video">
+            <span class="chapters-label">Jump to</span>
+            <button type="button" class="chip" data-seek="40"><span class="chapter-time">0:40</span> Lifting the grate</button>
+            <button type="button" class="chip" data-seek="230"><span class="chapter-time">3:50</span> Pulling out the basket</button>
+            <button type="button" class="chip" data-seek="300"><span class="chapter-time">5:00</span> Emptying what it caught</button>
           </div>
-          <figcaption>A trash trap fitted inside a storm drain.</figcaption>
-        </figure>
-        <figure class="photo" data-photo="photos/sorting.jpg">
-          <div class="photo-slot">
-            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="3"/><circle cx="24" cy="25" r="7"/><path d="M17 12l3-5h8l3 5"/></svg>
-            <span>Photo coming soon</span>
-          </div>
-          <figcaption>Sorting and counting what one trap caught.</figcaption>
-        </figure>
+          <p class="video-meta">About 7½ minutes, with sound. Video: Alonso, 2025.</p>
+          <figure class="photo" data-photo="photos/sorting.jpg">
+            <div class="photo-slot">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="3"/><circle cx="24" cy="25" r="7"/><path d="M17 12l3-5h8l3 5"/></svg>
+              <span>Photo coming soon</span>
+            </div>
+            <figcaption>Sorting and counting what one trap caught.</figcaption>
+          </figure>
+        </div>
       </div>
+
     </div>
   </section>
 
@@ -341,6 +354,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://cdn.plot.ly/plotly-basic-2.35.2.min.js" charset="utf-8"></script>
-  <script src="app.js?v=2026-12-11"></script>
+  <script src="app.js?v=2026-12-13"></script>
 </body>
 </html>

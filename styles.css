@@ -343,12 +343,50 @@ h3 { font-family: var(--font-head); margin: 0; }
   text-wrap: pretty;
 }
 
-.photos {
-  margin-top: 3rem;
+.media {
+  margin-top: 3.5rem;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 2rem 3rem;
+  align-items: start;
 }
+.video-frame {
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #041F3D;
+  box-shadow: 0 10px 28px rgba(4, 31, 61, 0.22);
+}
+.video-frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 320 / 568;
+  background: #041F3D;
+}
+.media-text h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #063A6B;
+}
+.media-text > p {
+  margin: 0.75rem 0 0;
+  max-width: 58ch;
+  color: #2E5670;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.chapters {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.chapters-label { font-size: 0.8125rem; font-weight: 600; color: var(--ink-soft); margin-right: 0.25rem; }
+.chapter-time { font-variant-numeric: tabular-nums; font-weight: 700; margin-right: 0.15rem; }
+.media-text > p.video-meta { margin-top: 0.9rem; font-size: 0.8125rem; color: var(--ink-soft); }
+.media-text .photo { margin-top: 2rem; max-width: 520px; }
 .photo { margin: 0; }
 .photo img {
   display: block;
@@ -661,7 +699,8 @@ body.loading .chart { opacity: 0.35; }
   .photo-slot { aspect-ratio: auto; height: 140px; }
   .splash-proof strong { font-size: 1.3125rem; }
   .how-inner { padding: 3rem 1rem; }
-  .photos { grid-template-columns: minmax(0, 1fr); }
+  .media { grid-template-columns: minmax(0, 1fr); margin-top: 2.5rem; gap: 1.5rem; }
+  .video-frame { width: min(100%, 300px); }
   .data-intro { padding-top: 1rem; }
   .filters .quick { grid-column: 1 / -1; }
   .page { padding: 1rem; gap: 1rem; }

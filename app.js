@@ -498,6 +498,31 @@
     });
   }
 
+  function initVideoChapters() {
+    const video = document.getElementById("sample-video");
+    if (!video) return;
+    document.querySelectorAll(".chapters [data-seek]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const t = Number(btn.dataset.seek);
+        const go = () => {
+          video.currentTime = t;
+          const played = video.play();
+          if (played && played.catch) played.catch(() => {});
+        };
+        if (video.readyState >= 1) go();
+        else {
+          video.preload = "metadata";
+          video.addEventListener("loadedmetadata", go, { once: true });
+          video.load();
+        }
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        video.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+        video.focus({ preventScroll: true });
+      });
+    });
+  }
+
   loadPhotos();
+  initVideoChapters();
   start();
 })();
