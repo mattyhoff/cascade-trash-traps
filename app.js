@@ -492,6 +492,20 @@
     videos.forEach((v) => v.addEventListener("play", () => {
       videos.forEach((other) => { if (other !== v) other.pause(); });
     }));
+    // Mark the step that is playing, once a film has been started.
+    videos.forEach((video) => {
+      const steps = [...video.closest(".film").querySelectorAll(".chapters [data-seek]")];
+      const mark = () => {
+        let current = null;
+        steps.forEach((b) => { if (video.currentTime >= Number(b.dataset.seek) - 0.5) current = b; });
+        steps.forEach((b) => {
+          if (b === current) b.setAttribute("aria-current", "step");
+          else b.removeAttribute("aria-current");
+        });
+      };
+      video.addEventListener("timeupdate", mark);
+      video.addEventListener("seeked", mark);
+    });
     document.querySelectorAll(".film .chapters [data-seek]").forEach((btn) => {
       const video = btn.closest(".film").querySelector("video");
       btn.addEventListener("click", () => {
