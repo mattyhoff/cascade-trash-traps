@@ -486,22 +486,14 @@
     document.body.classList.remove("loading");
   }
 
-  /* Photo slots: show the photo once its file exists, otherwise keep the marked placeholder. */
-  function loadPhotos() {
-    document.querySelectorAll("figure.photo[data-photo]").forEach((fig) => {
-      const img = new Image();
-      img.alt = fig.querySelector("figcaption").textContent;
-      img.loading = "lazy";
-      img.decoding = "async";
-      img.onload = () => { fig.prepend(img); fig.classList.add("has-photo"); };
-      img.src = fig.dataset.photo;
-    });
-  }
-
-  function initVideoChapters() {
-    const video = document.getElementById("sample-video");
-    if (!video) return;
-    document.querySelectorAll(".chapters [data-seek]").forEach((btn) => {
+  /* Videos: chapter buttons seek their own film; starting one film pauses the other. */
+  function initFilms() {
+    const videos = [...document.querySelectorAll(".film video")];
+    videos.forEach((v) => v.addEventListener("play", () => {
+      videos.forEach((other) => { if (other !== v) other.pause(); });
+    }));
+    document.querySelectorAll(".film .chapters [data-seek]").forEach((btn) => {
+      const video = btn.closest(".film").querySelector("video");
       btn.addEventListener("click", () => {
         const t = Number(btn.dataset.seek);
         const go = () => {
@@ -522,7 +514,6 @@
     });
   }
 
-  loadPhotos();
-  initVideoChapters();
+  initFilms();
   start();
 })();
