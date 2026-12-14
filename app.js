@@ -107,7 +107,7 @@
   };
   const MATERIAL_INFO = {
     "Plastic":             ["Plastic", "plastic only"],
-    "Plastic/Fiber":       ["Plastic + paper", "plastic joined with paper or wood fiber, like coated wrappers"],
+    "Plastic/Fiber":       ["Plastic + paper", "plastic joined with paper or wood fiber, like cigarette butts"],
     "Plastic/Metal":       ["Plastic + metal", "plastic joined with metal, like foil-lined packets"],
     "Plastic/Fiber/Metal": ["Plastic + paper + metal", "plastic, paper and metal combined"],
     "Metal":               ["Metal", "metal only"],
