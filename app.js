@@ -19,6 +19,8 @@
   };
   const PLOT_FONT = { family: "'Atkinson Hyperlegible Next', system-ui, sans-serif", color: COLORS.ink, size: 12 };
   const PLOT_CONFIG = { displayModeBar: false, responsive: true };
+  const HAS_PLOTLY = typeof window.Plotly !== "undefined";
+  const HAS_LEAFLET = typeof window.L !== "undefined";
 
   const state = {
     unit: "lbs", site: "ALL", from: null, to: null, chart: "cat", mass: "wet"
@@ -120,6 +122,35 @@
   };
   const friendly = (info, name) => (info[name] ? info[name][0] : name);
   const examples = (info, name) => (info[name] ? info[name][1] : "");
+  const pct = (part, whole) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
+  function listText(items) {
+    if (items.length <= 1) return items.join("");
+    return items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
+  }
+
+  /* Draw a chart, or fall back to its table when the charting library is missing or fails. */
+  function drawChart(el, traces, layout) {
+    if (HAS_PLOTLY) {
+      try { Plotly.react(el, traces, layout, PLOT_CONFIG); return; }
+      catch (err) { console.error("Chart failed to draw", err); }
+    }
+    chartFallback(el);
+  }
+  function clearChart(el) {
+    if (HAS_PLOTLY) { try { Plotly.purge(el); } catch (err) { /* nothing drawn */ } }
+  }
+  function chartFallback(el) {
+    el.hidden = true;
+    const panel = el.closest(".panel");
+    const details = panel.querySelector(".chart-table");
+    if (details) details.open = true;
+    if (!panel.querySelector(".chart-fallback")) {
+      const p = document.createElement("p");
+      p.className = "fallback chart-fallback";
+      p.textContent = "The chart couldn’t load, so the figures are shown as a table instead.";
+      el.after(p);
+    }
+  }
 
   /* ---------- Opening (all-time totals) ---------- */
 
@@ -202,6 +233,12 @@
   }
 
   function initMap() {
+    if (!HAS_LEAFLET) {
+      $("map").hidden = true;
+      $("map-fallback").hidden = false;
+      document.querySelector(".map-foot").hidden = true;
+      return;
+    }
     map = L.map("map", { scrollWheelZoom: false, zoomControl: true })
       .setView(CITIES.rochester.center, CITIES.rochester.zoom);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -209,6 +246,14 @@
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
     map.on("click", () => map.scrollWheelZoom.enable());
+    // The map panel grows with the chart beside it (e.g. when its table opens): redraw tiles to fill it.
+    if ("ResizeObserver" in window) {
+      let frame = 0;
+      new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+      }).observe(map.getContainer());
+    }
     initSnapBack();
     markerLayer = L.layerGroup().addTo(map);
     // "Show all sites" button inside the open popup (its content is replaced on every render)
@@ -225,9 +270,59 @@
       m.addTo(markerLayer);
       markers.set(site.name, { marker: m, site });
     }
+    initMarkerKeys();
+  }
+
+  /* Keyboard access to the dots: the map's dots are one Tab stop. Arrow keys move
+     between traps (in the same order as the Trap list), Enter or Space selects one,
+     Escape closes its popup. */
+  let keyOrder = [];
+  let keyIndex = 0;
+  function initMarkerKeys() {
+    keyOrder = [...markers.values()].sort((a, b) => a.site.id.localeCompare(b.site.id));
+    keyOrder.forEach((entry, i) => {
+      const el = entry.marker.getElement();
+      if (!el) return;
+      el.setAttribute("tabindex", i === 0 ? "0" : "-1");
+      el.setAttribute("role", "button");
+      el.setAttribute("aria-describedby", "map-keys");
+      el.addEventListener("focus", () => {
+        keyIndex = i;
+        const ll = entry.marker.getLatLng();
+        if (!map.getBounds().pad(-0.1).contains(ll)) map.panTo(ll);
+        entry.marker.openTooltip();
+      });
+      el.addEventListener("blur", () => entry.marker.closeTooltip());
+      el.addEventListener("keydown", (e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (step || e.key === "Home" || e.key === "End") {
+          e.preventDefault();
+          e.stopPropagation();
+          const next = e.key === "Home" ? 0 : e.key === "End" ? keyOrder.length - 1
+            : (i + step + keyOrder.length) % keyOrder.length;
+          focusMarker(next);
+        } else if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectSite(entry.site.name, false);
+          entry.marker.openPopup();
+          el.focus({ preventScroll: true });   // bringing the selected dot to the front moves it in the DOM
+        } else if (e.key === "Escape") {
+          map.closePopup();
+        }
+      });
+    });
+  }
+  function focusMarker(i) {
+    keyOrder.forEach((entry, j) => {
+      const el = entry.marker.getElement();
+      if (el) el.setAttribute("tabindex", j === i ? "0" : "-1");
+    });
+    const el = keyOrder[i] && keyOrder[i].marker.getElement();
+    if (el) el.focus();
   }
 
   function renderMap() {
+    if (!map) return;
     // Map popups follow the date range only, so every site can be compared.
     const totals = new Map();
     for (const r of periodRows()) {
@@ -254,6 +349,13 @@
         ? "No collections in this period"
         : escapeHTML(massText(t.wet)) + " caught in " + plural(t.events, "collection");
       marker.setTooltipContent(label + " · " + detail);
+      const el = marker.getElement();
+      if (el) {
+        el.setAttribute("aria-label", siteLabel(site) + ". " +
+          (t.events === 0 ? "No collections in this period" : massText(t.wet) + " caught in " + plural(t.events, "collection")) +
+          (isSel ? ". Selected" : ""));
+        el.setAttribute("aria-pressed", String(isSel));
+      }
       marker.setPopupContent(
         '<div class="trap-pop"><strong>' + label + "</strong><p>" + detail + "</p>" +
         (isSel ? '<button type="button" data-clear>Show all traps</button>' : "") + "</div>"
@@ -284,18 +386,39 @@
     const where = state.site === "ALL" ? "" : " at " + siteLabel(siteByName(state.site) || { id: state.site });
     $("items-title").textContent = (isMat ? "What the trash is made of" : "What the traps caught") + where;
     $("items-note").textContent = isMat
-      ? "Pieces of trash counted, by material. Point at a bar for details."
-      : "Pieces of trash counted, by type. Point at a bar to see examples.";
+      ? "Pieces of trash counted, by material."
+      : "Pieces of trash counted, by type.";
 
     const el = $("items-chart");
     const empty = pairs.length === 0;
     $("items-empty").hidden = !empty;
-    el.hidden = empty;
-    if (empty) { Plotly.purge(el); return; }
+    $("items-text").hidden = empty;
+    el.hidden = empty || !HAS_PLOTLY;
+    if (empty) { clearChart(el); return; }
+
+    // Words and a table carry the same figures as the chart.
+    const total = pairs.reduce((t, p) => t + p.v, 0);
+    const top = pairs.slice().reverse();
+    const lead = top.slice(0, 3).map((p) =>
+      friendly(info, p.n) + " (" + fmt0.format(p.v) + ", " + pct(p.v, total) + "%)");
+    $("items-summary").textContent = fmt0.format(total) + " pieces counted" + where + ". Most common: " + listText(lead) + ".";
+    el.setAttribute("aria-label", "Bar chart of pieces counted " + (isMat ? "by material" : "by type") + where);
+    $("items-details").querySelector("summary").textContent = isMat ? "Show as a table" : "Show as a table, with examples";
+    $("items-table").innerHTML =
+      "<caption class=\"sr-only\">" + escapeHTML($("items-title").textContent) + "</caption>" +
+      "<thead><tr><th scope=\"col\">" + (isMat ? "Material" : "Type") + "</th>" +
+      (isMat ? "" : "<th scope=\"col\" class=\"ex-col\">Examples</th>") +
+      "<th scope=\"col\" class=\"num\">Pieces</th><th scope=\"col\" class=\"num\">Share</th></tr></thead><tbody>" +
+      top.map((p) => "<tr><th scope=\"row\">" + escapeHTML(friendly(info, p.n)) +
+        (isMat ? "" : "<span class=\"ex-inline\">" + escapeHTML(examples(info, p.n)) + "</span>") + "</th>" +
+        (isMat ? "" : "<td class=\"ex\">" + escapeHTML(examples(info, p.n)) + "</td>") +
+        "<td class=\"num\">" + fmt0.format(p.v) + "</td><td class=\"num\">" + pct(p.v, total) + "%</td></tr>").join("") +
+      "</tbody>";
+    if (!HAS_PLOTLY) { chartFallback(el); return; }
 
     const n = pairs.length;
     const narrow = el.clientWidth < 520;
-    Plotly.react(el, [{
+    drawChart(el, [{
       type: "bar",
       orientation: "h",
       x: pairs.map((p) => p.v),
@@ -316,7 +439,7 @@
       margin: { l: 10, r: 15, t: 6, b: narrow ? 52 : 44 },
       bargap: 0.25,
       hoverlabel: { bgcolor: COLORS.deep, bordercolor: COLORS.deep, font: { color: "#FFFFFF", family: PLOT_FONT.family } }
-    }, PLOT_CONFIG);
+    });
   }
 
   /* ---------- Time chart ---------- */
@@ -330,11 +453,30 @@
     const el = $("time-chart");
     const empty = ms.length === 0;
     $("time-empty").hidden = !empty;
-    el.hidden = empty;
-    if (empty) { Plotly.purge(el); return; }
+    $("time-text").hidden = empty;
+    el.hidden = empty || !HAS_PLOTLY;
+    if (empty) { clearChart(el); return; }
+
+    const what = state.mass === "wet" ? "everything caught" : "trash only";
+    const total = ms.reduce((t, m) => t + byMonth.get(m), 0);
+    const peak = ms.reduce((a, m) => (byMonth.get(m) > byMonth.get(a) ? m : a), ms[0]);
+    $("time-summary").textContent =
+      plural(ms.length, "month") + " with collections, " + massText(total) + " in all (" + what + "). " +
+      (ms.length > 1
+        ? "Highest month: " + monthLabel(peak) + ", " + massText(byMonth.get(peak)) + ". Monthly average: " + massText(total / ms.length) + "."
+        : "");
+    el.setAttribute("aria-label", "Line chart of " + what + " each month, in " + (state.unit === "lbs" ? "pounds" : "kilograms"));
+    $("time-table").innerHTML =
+      "<caption class=\"sr-only\">" + escapeHTML($("time-title").textContent) + "</caption>" +
+      "<thead><tr><th scope=\"col\">Month</th><th scope=\"col\" class=\"num\">" +
+      (state.mass === "wet" ? "Everything caught" : "Trash only") + " (" + state.unit + ")</th></tr></thead><tbody>" +
+      ms.slice().reverse().map((m) => "<tr><th scope=\"row\">" + monthLabel(m) + "</th><td class=\"num\">" +
+        fmt1.format(toUnit(byMonth.get(m))) + "</td></tr>").join("") +
+      "</tbody>";
+    if (!HAS_PLOTLY) { chartFallback(el); return; }
 
     const yLabel = (state.mass === "wet" ? "Everything caught" : "Trash only") + " (" + (state.unit === "lbs" ? "pounds" : "kg") + ")";
-    Plotly.react(el, [{
+    drawChart(el, [{
       type: "scatter",
       mode: "lines+markers",
       x: ms.map((m) => m + "-01"),
@@ -353,7 +495,7 @@
                tickformat: ",", fixedrange: true, automargin: true, ticksuffix: " " },
       margin: { l: 10, r: 10, t: 10, b: 36 },
       hoverlabel: { bgcolor: COLORS.deep, bordercolor: COLORS.deep, font: { color: "#FFFFFF", family: PLOT_FONT.family } }
-    }, PLOT_CONFIG);
+    });
   }
 
   /* ---------- Controls ---------- */
@@ -408,7 +550,7 @@
   function selectSite(name, pan) {
     state.site = name;
     render();
-    if (pan && name !== "ALL") {
+    if (pan && map && name !== "ALL") {
       const entry = markers.get(name);
       if (entry) map.panTo(entry.marker.getLatLng());
     }
@@ -447,7 +589,7 @@
     }));
     document.querySelectorAll("[data-city]").forEach((b) => b.addEventListener("click", () => {
       const c = CITIES[b.dataset.city];
-      map.setView(c.center, c.zoom);
+      if (map) map.setView(c.center, c.zoom);
     }));
   }
 

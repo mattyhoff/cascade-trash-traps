@@ -690,6 +690,91 @@ select:hover { border-color: var(--blue); }
 .items-panel .empty { flex: 1; display: grid; place-items: center; }
 .items-panel .empty[hidden] { display: none; }
 
+/* The same figures in words and as a table, for anyone who can't see or point at the chart */
+.chart-text { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--line-soft); }
+.chart-text[hidden] { display: none; }
+.chart-summary {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #2E5670;
+  max-width: 75ch;
+  text-wrap: pretty;
+  font-variant-numeric: tabular-nums;
+}
+.chart-table { margin-top: 0.5rem; }
+.chart-table summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--blue-deep);
+  cursor: pointer;
+  list-style: none;
+  border-radius: 4px;
+}
+.chart-table summary::-webkit-details-marker { display: none; }
+.chart-table summary::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.chart-table[open] summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+.chart-table summary:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.table-wrap { margin-top: 0.5rem; max-height: 22rem; overflow: auto; border: 1px solid var(--line-soft); border-radius: 6px; }
+.table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+.table-wrap th, .table-wrap td { padding: 0.45rem 0.75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-soft); }
+.table-wrap thead th {
+  position: sticky;
+  top: 0;
+  background: var(--ground);
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+.table-wrap tbody th { font-weight: 600; color: var(--ink); }
+.table-wrap tbody tr:last-child > * { border-bottom: 0; }
+.table-wrap .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table-wrap .ex { color: #2E5670; }
+.table-wrap .ex-inline { display: none; }
+@media (max-width: 620px) {
+  .table-wrap th.ex-col, .table-wrap td.ex { display: none; }
+  .table-wrap .ex-inline { display: block; margin-top: 0.2rem; font-weight: 400; color: #2E5670; }
+}
+
+.fallback {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--ground);
+  border-radius: 6px;
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+.map-foot[hidden] { display: none; }
+
+/* the map's dots, when reached with the keyboard */
+.leaflet-interactive:focus { outline: none; }
+.leaflet-interactive:focus-visible { stroke: var(--focus); stroke-width: 4px; stroke-opacity: 1; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .load-error {
   margin: 0;
   padding: 1rem 1.25rem;
