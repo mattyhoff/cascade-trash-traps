@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Storm Drain Trash Trap Monitoring — CASCADE Program</title>
   <meta name="description" content="Litter on our streets washes into storm drains. See how much the CASCADE Program's storm drain trash traps have caught, and what it is.">
-  <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="styles.css?v=2026-12-15e">
+  <link rel="stylesheet" href="styles.css?v=2026-12-15f">
 </head>
 <body>
   <a class="skip" href="#data">Skip to the data</a>
@@ -17,17 +17,14 @@
   <!-- ===================== Opening ===================== -->
   <header class="splash" id="top">
     <div class="splash-bar">
-      <div class="brand">
-        <img src="Icon_White.png" alt="" width="36" height="36">
-        <div>
-          <span class="brand-name">CASCADE Program</span>
-          <span class="brand-sub">Storm Drain Trash Trap Monitoring</span>
-        </div>
+      <img class="brand-logo" src="rit-cascade-logo-white.webp" alt="RIT CASCADE" width="1612" height="440">
+      <div class="splash-side">
+        <p class="page-name">Storm Drain Trash Trap Monitoring</p>
+        <nav class="splash-nav" aria-label="Page sections">
+          <a href="#how">How it works</a>
+          <a href="#data">Explore the data</a>
+        </nav>
       </div>
-      <nav class="splash-nav" aria-label="Page sections">
-        <a href="#how">How it works</a>
-        <a href="#data">Explore the data</a>
-      </nav>
     </div>
 
     <div class="splash-body">
@@ -51,7 +48,7 @@
           <desc id="drain-desc">Cut-away drawing of a street and the storm drain under it. Rain washes litter through the drain grate into a basket hung inside the drain. The basket holds the trash while water flows on through a pipe toward rivers and the lake.</desc>
           <defs>
             <pattern id="mesh" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <path d="M0 0v10M0 0h10" stroke="#7FE7DA" stroke-width="1.2" opacity="0.55"/>
+              <path d="M0 0v10M0 0h10" stroke="#3DFFB9" stroke-width="1.2" opacity="0.55"/>
             </pattern>
             <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stop-color="#052848" stop-opacity="0.7"/>
@@ -108,20 +105,20 @@
           <!-- falling litter -->
           <g class="falling">
             <g class="piece p1"><rect x="236" y="120" width="22" height="9" rx="2.5" fill="#F7B267"/><rect x="236" y="120" width="5" height="9" fill="#FFF1D6"/></g>
-            <g class="piece p2"><rect x="280" y="114" width="12" height="16" rx="2" fill="#E8F6FF"/><path d="M280 118h12" stroke="#7FE7DA" stroke-width="2"/></g>
+            <g class="piece p2"><rect x="280" y="114" width="12" height="16" rx="2" fill="#E8F6FF"/><path d="M280 118h12" stroke="#3DFFB9" stroke-width="2"/></g>
             <g class="piece p3"><path d="M258 126l7-8 7 6 7-7 5 9z" fill="#FF8C61"/></g>
-            <g class="piece p4"><circle cx="300" cy="122" r="6" fill="#7FE7DA"/></g>
+            <g class="piece p4"><circle cx="300" cy="122" r="6" fill="#3DFFB9"/></g>
           </g>
 
           <!-- trap basket -->
-          <path class="basket" d="M228 176h84l-12 128q-30 18-60 0z" fill="url(#mesh)" stroke="#7FE7DA" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M224 176h92" stroke="#7FE7DA" stroke-width="5" stroke-linecap="round"/>
+          <path class="basket" d="M228 176h84l-12 128q-30 18-60 0z" fill="url(#mesh)" stroke="#3DFFB9" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M224 176h92" stroke="#3DFFB9" stroke-width="5" stroke-linecap="round"/>
           <!-- trash already caught -->
           <g class="caught">
             <rect x="246" y="284" width="22" height="9" rx="2.5" fill="#F7B267"/>
             <rect x="272" y="278" width="12" height="16" rx="2" fill="#E8F6FF"/>
             <path d="M252 300l7-8 7 6 7-7 5 9z" fill="#FF8C61"/>
-            <circle cx="288" cy="298" r="5" fill="#7FE7DA"/>
+            <circle cx="288" cy="298" r="5" fill="#3DFFB9"/>
             <path d="M262 272c6-6 14-6 18 0" fill="none" stroke="#9BD67A" stroke-width="4" stroke-linecap="round"/>
           </g>
 
@@ -129,10 +126,10 @@
           <path d="M320 348h150M320 392h150" stroke="#E8F6FF" stroke-width="2.5"/>
           <rect x="320" y="349" width="150" height="42" fill="#031C36"/>
           <path d="M470 344v52" stroke="#E8F6FF" stroke-width="2.5"/>
-          <path class="flow" d="M250 412c20 0 40-42 70-42h140c24 0 38 34 42 106" fill="none" stroke="#5CC8F0" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 12"/>
+          <path class="flow" d="M250 412c20 0 40-42 70-42h140c24 0 38 34 42 106" fill="none" stroke="#0FBAEC" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 12"/>
 
           <!-- water body -->
-          <g class="waves" fill="none" stroke="#5CC8F0" stroke-width="3" stroke-linecap="round" transform="translate(0 22)">
+          <g class="waves" fill="none" stroke="#0FBAEC" stroke-width="3" stroke-linecap="round" transform="translate(0 22)">
             <path d="M360 462q15-10 30 0t30 0 30 0 30 0 30 0 30 0"/>
             <path d="M330 490q15-10 30 0t30 0 30 0 30 0 30 0 30 0 30 0"/>
             <path d="M380 518q15-10 30 0t30 0 30 0 30 0 30 0"/>
@@ -395,6 +392,6 @@
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://cdn.plot.ly/plotly-basic-2.35.2.min.js" charset="utf-8"
           integrity="sha384-wQ3lfCxuvLfhHGiSdHF5+e3NZ1zNwEMd8/nII+K7VKChF9llO/OwOcn/aVRkB7az" crossorigin="anonymous"></script>
-  <script src="app.js?v=2026-12-15d"></script>
+  <script src="app.js?v=2026-12-15f"></script>
 </body>
 </html>

@@ -13,11 +13,11 @@
     syracuse:  { center: [43.0481, -76.1474], zoom: 12 }
   };
   const COLORS = {
-    ink: "#0D2137", soft: "#3B6680", blue: "#0095D5", deep: "#0060A8",
-    teal: "#00CEB8", grid: "#E0EFF8", zero: "#C5E0F5",
+    ink: "#0D2137", soft: "#3B6680", blue: "#0B7AFF", deep: "#0060A8",
+    cyan: "#0FBAEC", grid: "#E0EFF8", zero: "#C5E0F5",
     selected: "#F76902", noData: "#8A99A6"
   };
-  const PLOT_FONT = { family: "'Atkinson Hyperlegible Next', system-ui, sans-serif", color: COLORS.ink, size: 12 };
+  const PLOT_FONT = { family: "'Source Sans 3', system-ui, sans-serif", color: COLORS.ink, size: 12 };
   const PLOT_CONFIG = { displayModeBar: false, responsive: true };
   const HAS_PLOTLY = typeof window.Plotly !== "undefined";
   const HAS_LEAFLET = typeof window.L !== "undefined";
@@ -425,7 +425,7 @@
       y: pairs.map((p) => friendly(info, p.n)),
       customdata: pairs.map((p) => examples(info, p.n)),
       marker: {
-        color: pairs.map((_, i) => lerpColor(COLORS.teal, COLORS.blue, n === 1 ? 1 : i / (n - 1))),
+        color: pairs.map((_, i) => lerpColor(COLORS.cyan, COLORS.blue, n === 1 ? 1 : i / (n - 1))),
         line: { color: "#FFFFFF", width: 0.8 }
       },
       hovertemplate: "<b>%{y}</b>: %{x:,} pieces<br>%{customdata}<extra></extra>"
@@ -484,7 +484,7 @@
       line: { color: COLORS.blue, width: 2 },
       marker: { color: COLORS.blue, size: 6, line: { color: "#FFFFFF", width: 1.5 } },
       fill: "tozeroy",
-      fillcolor: "rgba(0,149,213,0.10)",
+      fillcolor: "rgba(11,122,255,0.10)",
       hovertemplate: "<b>%{x|%b %Y}</b><br>%{y:,.1f} " + state.unit + "<extra></extra>"
     }], {
       paper_bgcolor: "#FFFFFF", plot_bgcolor: "#FFFFFF",
