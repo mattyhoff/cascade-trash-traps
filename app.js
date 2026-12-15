@@ -265,7 +265,7 @@
       if (!Number.isFinite(site.lat) || !Number.isFinite(site.lon)) continue;
       const m = L.circleMarker([site.lat, site.lon], { radius: 6, weight: 2, opacity: 1 })
         .bindTooltip("", { direction: "top", offset: [0, -6] })
-        .bindPopup("");
+        .bindPopup("", { autoPanPaddingTopLeft: [64, 12], autoPanPaddingBottomRight: [12, 12] });   // clear of the zoom buttons
       m.on("click", () => selectSite(site.name, false));
       m.addTo(markerLayer);
       markers.set(site.name, { marker: m, site });

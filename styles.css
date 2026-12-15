@@ -845,6 +845,30 @@ body.loading .chart { opacity: 0.35; }
   .map { min-height: 340px; }
   .chart-items { min-height: 420px; }
   .chart-time { height: 240px; }
+  .map-foot .label { flex-basis: 100%; }
+}
+
+/* Fingers, not mice: every control at least 44px tall on phones and touch screens */
+@media (max-width: 620px), (pointer: coarse) {
+  .chip, .segmented button, select, .chapters button, .chart-table summary, .trap-pop button { min-height: 44px; }
+  .segmented button { min-width: 44px; }
+  .units .segmented { justify-self: start; }
+  .chapters button { align-items: center; }
+  .button-row { gap: 0.5rem; }
+  /* text links keep their look; an invisible area around them takes the tap */
+  .btn-quiet, .foot a[href="#top"] { position: relative; }
+  .btn-quiet::after, .foot a[href="#top"]::after {
+    content: "";
+    position: absolute;
+    left: -0.5rem;
+    right: -0.5rem;
+    top: 50%;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+  .map .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+  .map a.leaflet-popup-close-button { width: 44px; height: 44px; line-height: 44px; }
+  .trap-pop strong { display: block; padding-right: 1.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
