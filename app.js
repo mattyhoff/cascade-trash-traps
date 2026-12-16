@@ -625,7 +625,6 @@
     state.to = lastMonth;
 
     $("foot-text").textContent =
-      "Figures come from the CASCADE Program’s trash trap sorting records, added up for each trap and month. " +
       "The page updates weekly; the most recent collection included is from " +
       longDate.format(new Date(data.lastDate + "T00:00:00Z")) + ".";
 
