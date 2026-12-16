@@ -195,9 +195,9 @@
 
   /* ---------- Map ---------- */
 
-  /* After a period with no map activity, return to the starting view
-     (Rochester), close any open popup and switch scroll-zoom back off.
-     The site and date filters are left as they are. */
+  /* After a period with no activity anywhere on the page, go back to the start:
+     the map returns to Rochester with its popup closed and scroll-zoom off, and
+     the filters return to all traps and all dates. Units and chart views stay. */
   function initSnapBack() {
     const home = CITIES.rochester;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -208,14 +208,23 @@
       map.getZoom() === home.zoom &&
       map.getCenter().distanceTo(L.latLng(home.center)) < 50;   // metres
 
+    function resetFilters() {
+      const all = quickRanges().all;
+      if (state.site === "ALL" && state.from === all.from && state.to === all.to) return;
+      state.site = "ALL";
+      Object.assign(state, all);
+      render();
+    }
+
     function snapBack() {
       map.closePopup();
       map.scrollWheelZoom.disable();
+      resetFilters();
       if (atHome()) return;
       snapping = true;
       if (reduceMotion) map.setView(home.center, home.zoom);
       else map.flyTo(home.center, home.zoom, { duration: 1.2 });
-      map.once("moveend", () => { snapping = false; });
+      map.once("moveend", () => { snapping = false; restart(); });   // catches a choice made mid-flight
     }
 
     function restart() {
@@ -224,11 +233,11 @@
       timer = setTimeout(snapBack, MAP_IDLE_MS);
     }
 
-    // Any interaction with the map, or anything that moves it, restarts the clock.
+    // Anything the visitor does on the page, or anything that moves the map, restarts the clock,
+    // so choices are not cleared while someone is reading the charts below.
     map.on("movestart zoomstart popupopen", restart);
-    const el = map.getContainer();
-    for (const ev of ["pointerdown", "pointermove", "wheel", "keydown", "focusin"])
-      el.addEventListener(ev, restart, { passive: true });
+    for (const ev of ["pointerdown", "pointermove", "wheel", "touchmove", "scroll", "keydown", "focusin", "change"])
+      document.addEventListener(ev, restart, { passive: true, capture: true });
     restart();
   }
 
